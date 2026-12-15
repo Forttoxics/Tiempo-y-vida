@@ -896,3 +896,137 @@ h1.done::after{
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Nota del Autor ── */
+.autor-nota-section {
+  padding: 22px 26px;
+  border-left: 3px solid var(--accent2);
+  background: linear-gradient(135deg, rgba(143, 211, 255, 0.08), rgba(12, 18, 30, 0.6));
+  display: grid;
+  gap: 10px;
+}
+
+.autor-nota-section.hidden {
+  display: none;
+}
+
+.autor-nota-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.autor-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent2);
+}
+
+.autor-fecha {
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.autor-nota-texto {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text);
+  font-style: italic;
+}
+
+/* ── Reloj de las 12 (Ciclo de 24h) ── */
+.reloj-ciclo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.reloj-ciclo-wrap.en-punto {
+  border-color: rgba(143, 211, 255, 0.45);
+  box-shadow: 0 0 24px rgba(143, 211, 255, 0.18);
+  animation: relojPulso12 3s ease-in-out infinite;
+}
+
+@keyframes relojPulso12 {
+  0%, 100% { box-shadow: 0 0 18px rgba(143, 211, 255, 0.15); }
+  50%      { box-shadow: 0 0 30px rgba(255, 122, 182, 0.3); }
+}
+
+.reloj-svg {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+}
+
+.reloj-esfera {
+  fill: rgba(8, 17, 29, 0.6);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 2.5;
+}
+
+.reloj-ciclo-wrap.en-punto .reloj-esfera {
+  stroke: var(--accent2);
+}
+
+.reloj-marca {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.reloj-marca-12 {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.reloj-manecilla-h,
+.reloj-manecilla-m {
+  stroke-linecap: round;
+  transform-origin: 50px 50px;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reloj-manecilla-h {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.reloj-manecilla-m {
+  stroke: var(--accent2);
+  stroke-width: 2;
+}
+
+.reloj-centro {
+  fill: var(--accent);
+}
+
+.reloj-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.reloj-titulo {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent2);
+}
+
+.reloj-subtitulo {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
