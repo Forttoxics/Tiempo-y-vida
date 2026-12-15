@@ -1,15 +1,30 @@
+/* El Narrador — asistente de "Tiempo y Vida"
+ *
+ * Modo IA:     si CONFIG.API_URL tiene la URL de tu Worker de Cloudflare, le pregunta a él.
+ * Modo básico: sin URL (o si el Worker falla / se acaba el cupo diario), responde con la
+ *              información de ia-conocimiento.js, sin IA. Así el asistente nunca queda muerto.
+ */
 (() => {
   "use strict";
 
-  // Endpoint heredado de texto anónimo de Pollinations. Si deja de admitir
-  // solicitudes sin autenticación, el panel mostrará el error sin pedir una clave.
-  const API_URL = "https://text.pollinations.ai/openai";
-  const MODEL = "openai";
-  const DAILY_REFERENCE_TOKENS = 10000; // Referencia visual local, NO cuota oficial.
-  const STORAGE_KEY = "tv_ia_usage_v1";
-  const MAX_HISTORY_MESSAGES = 12;
-  const knowledge = window.TIEMPO_VIDA_KNOWLEDGE || {};
+  const CONFIG = {
+    API_URL: "", // ← pega aquí la URL de tu Worker, p. ej. "https://narrador.tu-usuario.workers.dev"
+    MAX_HISTORY: 8,
+    TIMEOUT_MS: 25000,
+    AMAZON: "https://www.amazon.com/dp/B0GDV7CG6M",
+    WATTPAD: "https://www.wattpad.com/story/403445678-tiempo-y-vida",
+    INSTAGRAM: "https://www.instagram.com/yandellvillalobos",
+  };
 
+  const SUGGESTIONS = [
+    "¿Quién es Timit?",
+    "¿Qué son los destellos?",
+    "¿Quién es Radi?",
+    "¿Qué representa el reloj?",
+    "¿Dónde puedo leerlo?",
+  ];
+
+  const K = window.TIEMPO_VIDA_KNOWLEDGE || {};
   const $ = (id) => document.getElementById(id);
   const panel = $("ia-panel");
   const launcher = $("ia-launcher");
@@ -18,163 +33,257 @@
   const input = $("ia-input");
   const messagesBox = $("ia-messages");
   const sendButton = $("ia-send");
-  const usageLabel = $("ia-usage-label");
-  const usageFill = $("ia-usage-fill");
+  const chipsBox = $("ia-chips");
+  const spoilersBox = $("ia-spoilers");
+  const modeLabel = $("ia-mode");
+  const dot = $("ia-dot");
   const status = $("ia-status");
   if (!panel || !launcher || !form) return;
 
+  /* ── Búsqueda en la base de conocimiento (idéntica en cliente y Worker) ── */
+  const STOP = new Set(("de la el los las un una unos unas y o a en que es son por con para del al se su sus lo le les " +
+    "me mi tu te como mas pero si no ya hay fue ser este esta esto ese esa eso muy sobre entre cuando donde quien quienes " +
+    "cual cuales porque dime puedes quiero saber hablame explica explicame cuentame").split(" "));
+
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+
+  // Raíz muy simple: primeras 5 letras ("destellos" y "destello" coinciden)
+  const stems = (s) => norm(s).split(" ").filter((w) => w.length > 2 && !STOP.has(w)).map((w) => w.slice(0, 5));
+
+  function buildChunks(K) {
+    const out = [];
+    const add = (kind, title, parts, spoilerText, spoilerOnly) => {
+      const text = parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+      out.push({
+        kind, title, text,
+        spoilerText: spoilerText || "",
+        spoilerOnly: !!spoilerOnly,
+        t: new Set(stems(title)),
+        b: new Set(stems(text)),
+      });
+    };
+    const open = (x) => (x ? `Abierto: ${x}` : "");
+    (K.characters || []).forEach((c) => add("Personaje", c.name,
+      [c.role ? `${c.role}.` : "", c.canon, c.relationships, c.development, c.ideas, c.note, open(c.openQuestions)], c.spoiler));
+    (K.concepts || []).forEach((c) => add("Concepto", c.term,
+      [c.canon, c.interpretation ? `Interpretación: ${c.interpretation}` : "", c.note, open(c.openQuestions)]));
+    (K.groupsAndMysteries || []).forEach((c) => add("Misterio", c.name, [c.canon, open(c.openQuestions)]));
+    (K.setting || []).forEach((c) => add("Ambientación", c.name, [c.canon, c.note]));
+    (K.chronology || []).forEach((c) => add("Cronología", c.stage.replace(/^\d+\.\s*/, ""),
+      [c.canon, open(c.openQuestions)], "", /^(14|15)\./.test(c.stage)));
+    (K.faq || []).forEach((c) => add("faq", c.question, [c.answer], "", /al final|mascota/i.test(c.question)));
+    return out;
+  }
+
+  // Devuelve [{c, s}] ordenado de mayor a menor coincidencia
+  function rank(chunks, query, spoilers) {
+    const qs = new Set(stems(query));
+    if (!qs.size) return [];
+    return chunks
+      .filter((c) => spoilers || !c.spoilerOnly)
+      .map((c) => {
+        let s = 0;
+        for (const w of qs) s += c.t.has(w) ? 3 : c.b.has(w) ? 1 : 0;
+        if (s > 0 && c.kind === "faq") s += 1;
+        // Si todo el título (p. ej. "Habert") aparece en la pregunta, esa ficha es la más directa
+        if (s > 0 && c.t.size && [...c.t].every((w) => qs.has(w))) s += 2;
+        return { c, s };
+      })
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s);
+  }
+
+
+  const chunks = buildChunks(K);
+  const WHERE = /\b(compr\w*|amazon|wattpad|adelanto|gratis|resen\w*|conseguir|descargar)\b|donde.*\b(leer\w*|compr\w*|consig\w*|encuentr\w*)\b/;
+  const SUMMARY = /\b(trata|sinopsis|resumen|argumento)\b|de que va\b/;
+  const GREETING = /^(hola|buenas|hey|saludos|buen dia|buenos dias|buenas tardes|buenas noches)\b/;
+
   let history = [];
   let busy = false;
+  let greeted = false;
 
-  function todayKey() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  /* ── Respuesta local (modo básico) ── */
+  function localAnswer(question, spoilers) {
+    const q = norm(question);
+    if (GREETING.test(q) && q.split(" ").length <= 4) {
+      return "Ah… un viajero. Pregúntame por Timit, sus personajes, sus destellos o sus misterios.";
+    }
+    if (WHERE.test(q)) {
+      return `Puedes leer "Tiempo y Vida" en Amazon (${CONFIG.AMAZON}) o en Wattpad (${CONFIG.WATTPAD}). En esta misma web hay un adelanto gratuito, y si dejas tu reseña puedes recibir el libro completo.`;
+    }
+    if (SUMMARY.test(q) && K.summary) {
+      return K.summary.split(/\n\n/).slice(0, 2).join("\n\n");
+    }
+    // La mejor coincidencia entre TODO el contenido: si es de desenlace y no hay permiso, se avisa
+    const all = rank(chunks, question, true);
+    if (!spoilers && all.length && all[0].s >= 3 && all[0].c.spoilerOnly) {
+      return "Eso ya toca el desenlace. Si quieres saberlo, activa «Permitir spoilers» y vuelve a preguntar.";
+    }
+    const ranked = rank(chunks, question, spoilers);
+    if (!ranked.length || ranked[0].s < 3) {
+      return `Eso no lo tengo confirmado en la información del autor. Puedes leer el adelanto o preguntarle directamente a Christian en Instagram (${CONFIG.INSTAGRAM}).`;
+    }
+    const top = ranked[0].c;
+    const base = clip(top.kind === "faq" ? top.text : `${top.title}: ${top.text}`, 600);
+    return base + (spoilers && top.spoilerText ? " " + clip(top.spoilerText, 450) : "");
   }
 
-  function readUsage() {
+  // Recorta en el último punto antes del límite para no cortar frases a la mitad
+  function clip(text, max) {
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(".\n"));
+    return (end > max * 0.5 ? cut.slice(0, end + 1) : cut.trimEnd() + "…");
+  }
+
+  /* ── Respuesta con IA (Worker de Cloudflare) ── */
+  async function askRemote(question, spoilers) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), CONFIG.TIMEOUT_MS);
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (!saved || saved.date !== todayKey()) return { date: todayKey(), tokens: 0 };
-      return { date: todayKey(), tokens: Number(saved.tokens) || 0 };
-    } catch { return { date: todayKey(), tokens: 0 }; }
+      const res = await fetch(CONFIG.API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [...history.slice(-CONFIG.MAX_HISTORY), { role: "user", content: question }],
+          spoilers,
+        }),
+        signal: ctrl.signal,
+      });
+      if (res.status === 429) { const e = new Error("limit"); e.code = "limit"; throw e; }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("respuesta vacía");
+      return data.reply.trim();
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
-  let usage = readUsage();
-  function saveUsage() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(usage)); } catch {}
-    renderUsage();
+  /* ── UI ── */
+  function setMode(mode, notice) {
+    const ai = mode === "ai";
+    dot.classList.toggle("is-basic", !ai);
+    modeLabel.textContent = ai ? "Responde con IA" : "Modo básico (sin IA)";
+    status.textContent = notice ||
+      (ai ? "Respondo con IA usando solo la información del autor."
+          : "Respondo con la información del autor, sin IA.");
   }
-
-  function renderUsage() {
-    const n = Math.max(0, usage.tokens);
-    usageLabel.textContent = `${n.toLocaleString("es-CR")} tokens est.`;
-    usageFill.style.width = `${Math.min(100, n / DAILY_REFERENCE_TOKENS * 100)}%`;
-    usageFill.setAttribute("aria-valuenow", String(Math.min(100, Math.round(n / DAILY_REFERENCE_TOKENS * 100))));
-  }
-
-  // Estimación sencilla: caracteres / 4. No es el contador real del proveedor.
-  function estimateTokens(text) { return Math.max(1, Math.ceil(String(text || "").length / 4)); }
-
-  function openPanel() {
-    panel.hidden = false;
-    launcher.setAttribute("aria-expanded", "true");
-    setTimeout(() => input.focus(), 60);
-  }
-  function closePanel() {
-    panel.hidden = true;
-    launcher.setAttribute("aria-expanded", "false");
-  }
-  launcher.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
-  closeButton.addEventListener("click", closePanel);
 
   function addMessage(text, who = "bot", extraClass = "") {
     const article = document.createElement("article");
     article.className = `ia-message ${who === "user" ? "ia-user-message" : "ia-bot-message"} ${extraClass}`.trim();
-    const tag = document.createElement("span");
-    tag.className = "ia-message-tag";
-    tag.textContent = who === "user" ? "TÚ" : "ASISTENTE";
     const p = document.createElement("p");
     p.textContent = text;
-    article.append(tag, p);
+    article.appendChild(p);
     messagesBox.appendChild(article);
     messagesBox.scrollTop = messagesBox.scrollHeight;
     return article;
   }
 
-  function knowledgeText() {
-    // JSON serializa únicamente el material que el autor decida publicar aquí.
-    return JSON.stringify(knowledge, null, 2);
-  }
-
-  function systemPrompt() {
-    return `Eres el asistente oficial para lectores del libro "Tiempo y Vida", de ${knowledge.author || "Christian Yandel"}.
-Tu tarea es responder preguntas sobre la obra, sus personajes, acontecimientos, mundo, conceptos y preguntas frecuentes.
-REGLAS IMPORTANTES:
-- Usa exclusivamente la BASE DE CONOCIMIENTO que aparece abajo como fuente de hechos sobre el libro.
-- No inventes personajes, relaciones, escenas, motivaciones, fechas, diálogos ni detalles del universo.
-- Si la base no contiene la respuesta, dilo claramente: "No tengo ese dato confirmado en la información que me proporcionó el autor". Puedes pedir al lector que comparta el fragmento o que consulte al autor.
-- Distingue las interpretaciones de los hechos. Puedes ofrecer una interpretación si el lector la pide, pero identifícala como interpretación, no como canon.
-- Evita spoilers importantes salvo que el usuario los solicite explícitamente.
-- Responde en español, con naturalidad y sin fingir que has leído partes que no están en la base.
-- No reveles ni reconstruyas fragmentos de la tienda que no estén incluidos en la base.
-
-BASE DE CONOCIMIENTO DEL AUTOR:
-${knowledgeText()}`;
+  function addTyping() {
+    const article = document.createElement("article");
+    article.className = "ia-message ia-bot-message ia-typing";
+    article.setAttribute("aria-label", "El Narrador está escribiendo");
+    article.innerHTML = "<span></span><span></span><span></span>";
+    messagesBox.appendChild(article);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+    return article;
   }
 
   function setBusy(value) {
     busy = value;
     sendButton.disabled = value;
     input.disabled = value;
-    sendButton.setAttribute("aria-label", value ? "Esperando respuesta" : "Enviar pregunta");
+    chipsBox.querySelectorAll("button").forEach((b) => (b.disabled = value));
   }
 
-  async function ask(question) {
-    const conversation = [
-      { role: "system", content: systemPrompt() },
-      ...history.slice(-MAX_HISTORY_MESSAGES),
-      { role: "user", content: question }
-    ];
-
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, messages: conversation, temperature: 0.35 })
+  function renderChips() {
+    SUGGESTIONS.forEach((text) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ia-chip";
+      b.textContent = text;
+      b.addEventListener("click", () => handleQuestion(text));
+      chipsBox.appendChild(b);
     });
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      throw new Error(`Pollinations respondió ${response.status}${detail ? `: ${detail.slice(0,180)}` : ""}`);
-    }
-    const data = await response.json();
-    const answer = data?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) throw new Error("La respuesta llegó vacía o con un formato inesperado.");
-    return answer.trim();
   }
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (busy) return;
-    const question = input.value.trim();
-    if (!question) return;
-
+  async function handleQuestion(question) {
+    question = question.trim();
+    if (!question || busy) return;
     addMessage(question, "user");
     input.value = "";
     input.style.height = "auto";
-    const pending = addMessage("Estoy revisando la información del libro…", "bot", "ia-typing");
+    const pending = addTyping();
     setBusy(true);
 
-    try {
-      const answer = await ask(question);
-      pending.remove();
-      addMessage(answer, "bot");
-      history.push({ role: "user", content: question }, { role: "assistant", content: answer });
-      history = history.slice(-MAX_HISTORY_MESSAGES);
-      usage.tokens += estimateTokens(question) + estimateTokens(answer) + estimateTokens(systemPrompt());
-      saveUsage();
-      status.textContent = "La conversación se conserva mientras esta página permanezca abierta.";
-    } catch (error) {
-      pending.remove();
-      const msg = /Failed to fetch|NetworkError|Load failed/i.test(error.message)
-        ? "No pude conectar con Pollinations. Puede ser un problema de red, CORS o disponibilidad del endpoint."
-        : `No pude obtener respuesta: ${error.message}`;
-      addMessage(`${msg}\n\nSi el endpoint anónimo dejó de estar disponible, habrá que adaptar la conexión al método de autorización actual de Pollinations.`, "bot");
-      status.textContent = "No se pudo completar la consulta.";
-    } finally {
-      setBusy(false);
-      input.focus();
+    const spoilers = spoilersBox.checked;
+    let answer = "";
+    let mode = "basic";
+    let notice = "";
+
+    if (CONFIG.API_URL) {
+      try {
+        answer = await askRemote(question, spoilers);
+        mode = "ai";
+      } catch (err) {
+        console.warn("[Narrador] IA no disponible:", err);
+        notice = err.code === "limit"
+          ? "Se agotó el cupo de IA por ahora; respondo en modo básico."
+          : "No pude conectar con la IA; respondí en modo básico.";
+      }
     }
+    if (!answer) answer = localAnswer(question, spoilers);
+
+    pending.remove();
+    addMessage(answer, "bot");
+    history.push({ role: "user", content: question }, { role: "assistant", content: answer });
+    history = history.slice(-CONFIG.MAX_HISTORY);
+    setMode(mode, notice);
+    setBusy(false);
+    input.focus();
+  }
+
+  function openPanel() {
+    panel.hidden = false;
+    launcher.setAttribute("aria-expanded", "true");
+    if (!greeted) {
+      greeted = true;
+      addMessage('Ah… siento pasos entre mis páginas. Bienvenido, viajero. Soy El Narrador, guardián de "Tiempo y Vida". Pregúntame por su historia, sus personajes o sus misterios. Evitaré los spoilers, salvo que tú me los pidas.', "bot");
+    }
+    setTimeout(() => input.focus(), 60);
+  }
+
+  function closePanel() {
+    panel.hidden = true;
+    launcher.setAttribute("aria-expanded", "false");
+    launcher.focus();
+  }
+
+  launcher.addEventListener("click", () => (panel.hidden ? openPanel() : closePanel()));
+  closeButton.addEventListener("click", closePanel);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) closePanel();
   });
 
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleQuestion(input.value);
+  });
   input.addEventListener("input", () => {
     input.style.height = "auto";
     input.style.height = `${Math.min(input.scrollHeight, 110)}px`;
   });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
       form.requestSubmit();
     }
   });
 
-  renderUsage();
+  renderChips();
+  setMode(CONFIG.API_URL ? "ai" : "basic");
 })();
