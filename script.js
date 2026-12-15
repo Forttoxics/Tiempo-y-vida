@@ -572,3 +572,59 @@
   actualizarPanelCanje();
 
 })();
+
+/* PORTADAS INTERCALADAS + CALIFICACIÓN DE ESTRELLAS */
+(function () {
+  const card = document.getElementById('coverCard');
+  if (!card) return;
+
+  const covers = card.querySelectorAll('.cover');
+  const stars = card.querySelectorAll('.star');
+  const label = document.getElementById('ratingLabel');
+  let current = 0;
+  let hovered = false;
+
+  // Pausa el cambio de portada si el cursor entra (o se toca en móvil)
+  card.addEventListener('mouseenter', () => { hovered = true; });
+  card.addEventListener('mouseleave', () => { hovered = false; });
+
+  setInterval(() => {
+    if (hovered || covers.length < 2) return;
+    covers[current].classList.remove('active');
+    current = (current + 1) % covers.length;
+    covers[current].classList.add('active');
+  }, 4500);
+
+  // Calificación interactiva (guardada en el navegador del lector)
+  const KEY_RATING = 'tv_user_rating';
+  let savedRating = parseInt(localStorage.getItem(KEY_RATING) || '5', 10);
+
+  function paintStars(count) {
+    stars.forEach((s, idx) => {
+      s.classList.toggle('lit', idx < count);
+    });
+  }
+
+  paintStars(savedRating);
+
+  stars.forEach((star) => {
+    const val = parseInt(star.dataset.val, 10);
+
+    star.addEventListener('mouseenter', () => paintStars(val));
+    star.addEventListener('mouseleave', () => paintStars(savedRating));
+
+    star.addEventListener('click', (e) => {
+      e.stopPropagation();
+      savedRating = val;
+      localStorage.setItem(KEY_RATING, String(val));
+      paintStars(savedRating);
+      if (label) {
+        label.textContent = `Christian Yandel · ★ ${val}/5`;
+      }
+    });
+  });
+
+  if (localStorage.getItem(KEY_RATING) && label) {
+    label.textContent = `Christian Yandel · ★ ${savedRating}/5`;
+  }
+})();
