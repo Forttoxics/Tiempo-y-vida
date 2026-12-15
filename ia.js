@@ -8,7 +8,7 @@
   "use strict";
 
   const CONFIG = {
-    API_URL: "https://twilight-cake-2c26.alisonvillalobos15.workers.dev/", // ← pega aquí la URL de tu Worker, p. ej. "https://narrador.tu-usuario.workers.dev"
+    API_URL: "https://twilight-cake-2c26.alisonvillalobos15.workers.dev", // ← pega aquí la URL de tu Worker, p. ej. "https://narrador.tu-usuario.workers.dev"
     MAX_HISTORY: 8,
     TIMEOUT_MS: 25000,
     AMAZON: "https://www.amazon.com/dp/B0GDV7CG6M",
