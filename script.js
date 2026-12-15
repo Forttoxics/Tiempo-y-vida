@@ -628,3 +628,81 @@
     label.textContent = `Christian Yandel · ★ ${savedRating}/5`;
   }
 })();
+
+/* ══════════════════════════════════════════════
+   NOTA DEL AUTOR + RELOJ DE LAS 12 (CICLO 24H)
+   ══════════════════════════════════════════════ */
+(function () {
+  /* 1. CONFIGURACIÓN DE LA NOTA DEL AUTOR (Edita esto cuando quieras) */
+  const NOTA_AUTOR = {
+    activo: true, // Cambia a false para ocultar la tarjeta temporalmente
+    fecha: "Diciembre 2026",
+    mensaje: "Gracias por acompañar el viaje de Timit. Muy pronto compartiré avances sobre mi próximo manuscrito..."
+  };
+
+  const notaSec = document.getElementById('autor-nota-section');
+  const notaTxt = document.getElementById('autor-nota-texto');
+  const notaFec = document.getElementById('autor-nota-fecha');
+
+  if (notaSec && notaTxt && notaFec) {
+    if (NOTA_AUTOR.activo && NOTA_AUTOR.mensaje.trim() !== "") {
+      notaTxt.textContent = `"${NOTA_AUTOR.mensaje}"`;
+      notaFec.textContent = NOTA_AUTOR.fecha;
+      notaSec.classList.remove('hidden');
+    } else {
+      notaSec.classList.add('hidden');
+    }
+  }
+
+  /* 2. RELOJ DE LAS 12 (Sincronizado con tv_ultimo_juego) */
+  const KEY_ULTIMO_JUEGO = 'tv_ultimo_juego';
+  const MS_24H = 24 * 60 * 60 * 1000;
+
+  const wrap = document.getElementById('reloj-ciclo-wrap');
+  const manecillaH = document.getElementById('manecilla-hora');
+  const manecillaM = document.getElementById('manecilla-min');
+  const titulo = document.getElementById('reloj-estado-titulo');
+  const subtitulo = document.getElementById('canje-aviso-bloqueo');
+
+  if (!wrap || !manecillaH || !manecillaM) return;
+
+  function actualizarReloj() {
+    const ultimo = parseInt(localStorage.getItem(KEY_ULTIMO_JUEGO) || '0', 10);
+    const transcurrido = Date.now() - ultimo;
+
+    if (!ultimo || transcurrido >= MS_24H) {
+      // Ya pasó el día o nunca ha jugado: ambas manecillas a las 12:00 (0 grados)
+      manecillaH.style.transform = 'rotate(0deg)';
+      manecillaM.style.transform = 'rotate(0deg)';
+      wrap.classList.add('en-punto');
+      if (titulo) titulo.textContent = '🕛 El reloj marca las 12';
+      if (subtitulo) {
+        subtitulo.textContent = 'Un nuevo ciclo ha comenzado. Puedes ganar puntos hoy.';
+        subtitulo.classList.remove('hidden');
+      }
+    } else {
+      // El día sigue corriendo: calcula el progreso de 0 a 1 (equivale a 12 horas en la esfera)
+      const progreso = transcurrido / MS_24H;
+      const gradosHora = progreso * 360;
+      const gradosMin = (progreso * 12 * 360) % 360;
+
+      manecillaH.style.transform = `rotate(${gradosHora}deg)`;
+      manecillaM.style.transform = `rotate(${gradosMin}deg)`;
+      wrap.classList.remove('en-punto');
+
+      const diff = MS_24H - transcurrido;
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+
+      if (titulo) titulo.textContent = '⏳ El tiempo sigue su curso...';
+      if (subtitulo) {
+        subtitulo.textContent = `Las manecillas volverán a las 12 en ${h}h ${m}m.`;
+        subtitulo.classList.remove('hidden');
+      }
+    }
+  }
+
+  actualizarReloj();
+  setInterval(actualizarReloj, 30000); // Actualiza cada 30 segundos
+  window.addEventListener('tv:juegoCompletado', actualizarReloj);
+})();
