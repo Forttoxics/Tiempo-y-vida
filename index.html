@@ -18,25 +18,26 @@
 
       <!--Portada-->
       <div class="cover-wrap">
-        <div class="cover-card">
-          <img src="/Mi-pagina-web/assets/imagenes/portada-pasta blanda.jpg" alt="Portada del libro" class="cover" />
-          <div class="cover-overlay">
-            <p class="overlay-synopsis">
-              Nunca debes menospreciar a los demás por querer ser felices, aún si no toman tu camino. 
-              Pensar que por no hacerlo hacen mal es egocentrismo
+       <div class="cover-card" id="coverCard">
+         <img src="/Mi-pagina-web/assets/imagenes/portada-pasta blanda.jpg" alt="Portada pasta blanda" class="cover active" />
+         <img src="/Mi-pagina-web/assets/imagenes/portada pasta dura.jpg" alt="Portada pasta dura" class="cover cover-alt" />
+         <div class="cover-overlay">
+           <p class="overlay-synopsis">
+             Nunca debes menospreciar a los demás por querer ser felices, aún si no toman tu camino.
+             Pensar que por no hacerlo hacen mal es egocentrismo
             </p>
-            <div class="overlay-stars">
-              <span class="star" style="--d:0">★</span>
-              <span class="star" style="--d:1">★</span>
-              <span class="star" style="--d:2">★</span>
-              <span class="star" style="--d:3">★</span>
-              <span class="star" style="--d:4">★</span>
+            <div class="overlay-stars" id="starRating" title="Califica el libro">
+              <span class="star" data-val="1" style="--d:0">★</span>
+              <span class="star" data-val="2" style="--d:1">★</span>
+              <span class="star" data-val="3" style="--d:2">★</span>
+              <span class="star" data-val="4" style="--d:3">★</span>
+              <span class="star" data-val="5" style="--d:4">★</span>
             </div>
-            <p class="overlay-label">Christian Yandel</p>
-          </div>
-        </div>
-      </div>
-
+            <p class="overlay-label" id="ratingLabel">Christian Yandel</p>
+         </div>
+       </div>
+     </div>
+      
       <div class="hero-text">
         <p class="eyebrow">Bienvenido a mi libro</p>
         <h1 id="bookTitle"></h1>
@@ -81,16 +82,14 @@
         </div>
       </div>
     </section>
-
-    <section class="video-section glass">
-      <h2>Segunda Portada + Video Promocional</h2>
-      <a href="https://youtube.com/shorts/qdnCFAXsSNU?si=oFtMidv4wLNf-HtX" target="_blank" rel="noopener noreferrer" class="video-link">
-        <img src="/Mi-pagina-web/assets/imagenes/portada pasta dura.jpg" alt="Segunda Portada" class="video-poster" />
-      </a>
-    </section>
-
+    
     <section class="links-section glass">
       <h2>Accesos rápidos</h2>
+
+            <a class="link-btn" href="https://youtube.com" target="_blank" rel="noopener noreferrer">
+        <img src="/Mi-pagina-web/assets/iconos/youtube-brands-solid-full.svg" alt="YouTube">
+        Ver video promocional
+      </a>
 
       <a class="link-btn" href="https://www.amazon.com/dp/B0GDV7CG6M" target="_blank" rel="noopener noreferrer">
         <img src="/Mi-pagina-web/assets/iconos/amazon-brands-solid-full.svg" alt="Amazon">
