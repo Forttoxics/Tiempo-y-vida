@@ -117,8 +117,6 @@
       activeWrap.classList.remove('playing');
       const prevBar = activeWrap.querySelector('.progress-bar');
       if (prevBar) prevBar.style.width = '0%';
-      const prevBtn = activeWrap.querySelector('.music-btn');
-      if (prevBtn) prevBtn.textContent = prevBtn.textContent.replace('⏸', '🎵');
     }
     activeWrap = wrap;
   }
@@ -136,7 +134,6 @@
         // Pausar
         audioPlayer.pause();
         wrap.classList.remove('playing');
-        btn.textContent = btn.textContent.replace('⏸', '🎵');
         stopBar();
         return;
       }
@@ -152,11 +149,6 @@
         updateBar(wrap);
 
        
-        wraps.forEach(w => {
-          const b = w.querySelector('.music-btn');
-          if (b) b.textContent = b.textContent.replace('⏸', '🎵');
-        });
-        btn.textContent = btn.textContent.replace('🎵', '⏸');
       }).catch(() => {});
     });
   });
@@ -167,8 +159,6 @@
       activeWrap.classList.remove('playing');
       const bar = activeWrap.querySelector('.progress-bar');
       if (bar) bar.style.width = '0%';
-      const btn = activeWrap.querySelector('.music-btn');
-      if (btn) btn.textContent = btn.textContent.replace('⏸', '🎵');
     }
     stopBar();
     activeWrap = null;
@@ -580,208 +570,5 @@
 
   /* Carga inicial */
   actualizarPanelCanje();
-
-})();
-
-
-/* ════════════════════════════════════════════════════
-   CHATBOT — "El Narrador de Tiempo y Vida"
-   IA: Pollinations (modelo "openai") · Sin API key
-   ════════════════════════════════════════════════════ */
-(function () {
-
-  /* ╔═══════════════════════════════════════════════════╗
-     ║   ✏️  ZONA EDITABLE — TODO LO QUE LA IA SABE        ║
-     ║                                                    ║
-     ║   Aquí puedes poner TODA la información que        ║
-     ║   quieras del libro: sinopsis, personajes,         ║
-     ║   capítulos, curiosidades, citas, dónde comprar…   ║
-     ║   Cuanto mejor ordenada esté, mejor responderá.    ║
-     ╚═══════════════════════════════════════════════════╝ */
-  const CONOCIMIENTO = `
-## EL LIBRO
-- Título: "Tiempo y Vida"
-- Autor: Christian Yandel
-- Género: reflexivo / aventura sobre el valor del tiempo
-- Frase central del libro: "Nunca debes menospreciar a los demás por querer ser felices, aún si no toman tu camino. Pensar que por no hacerlo hacen mal es egocentrismo."
-- Frase de apertura: "El tiempo apurará, esperando un resultado, un proceso, un inicio..."
-
-## SINOPSIS
-"Tiempo y Vida" sigue la historia de Timit, un niño con una mirada que se pierde en un viejo reloj extraviado. Entre conversaciones con su abuelo junto a la hoguera, encuentros imposibles bajo la lluvia (como el del legendario Sócrates, que le pregunta: "Me llamo Sócrates, ¿Me conoces de algún lado, pequeño?"), discusiones familiares que duelen y páginas escritas con una ortografía honesta, Timit aprenderá que el tiempo es valioso y que la vida depende de nuestras acciones.
-
-## PERSONAJES
-- Timit: el protagonista. Un niño observador, sensible, destinado a cambiar la vida de quienes lo rodean. Cree en la escritura como forma de disciplina y crecimiento.
-- El abuelo: guía silencioso de Timit. Usa la hoguera y el fuego como símbolos de reflexión, energía y tiempo que se consume. Retiene su preocupación con cariño.
-- La madre: observa a su hijo con ternura y preocupación; le narraba historias de actuaciones del pasado.
-- Sócrates: el filósofo griego aparece en un encuentro bajo la lluvia que se vuelve un destello decisivo para Timit.
-- Habert: un ser que, agradecido de ser amado, no quería ser quien era; el caos lo consumió hasta hacerle olvidar su identidad. Timit lo descifra y lo hace consciente de quién es.
-- Gin: padre de Habert; considera a Timit un creador, una persona valiosa, y le debe todo.
-
-## TEMAS DEL LIBRO
-- El valor del tiempo: "El tiempo es valioso, y la vida depende de nuestras acciones; debes mantenerte consciente para lograr controlarla."
-- Las decisiones: duran segundos, sus consecuencias toda la vida.
-- No todo lo que se pierde es una pérdida; a veces el destino se escribe con errores.
-- La felicidad de los demás, aunque tomen un camino distinto al tuyo.
-- La escritura como paciencia y crecimiento ("Mi ortografía es horrible, escribí una página y entiendo la mitad").
-
-## DÓNDE LEERLO / COMPRARLO
-- Amazon: https://www.amazon.com/dp/B0GDV7CG6M
-- Wattpad (gratis): https://www.wattpad.com/story/403445678-tiempo-y-vida
-- Adelanto gratuito: botón "Ver adelanto" en esta misma web
-- Libro completo gratis a cambio de una reseña: botón "Recibir libro completo" en esta web
-- Instagram del autor: https://www.instagram.com/yandellvillalobos
-`;
-
-  /* Personalidad del asistente (también editable) */
-  const PERSONALIDAD = `
-Eres "El Narrador", el guardián y voz misteriosa del libro "Tiempo y Vida" de Christian Yandel.
-Tu misión: responder las preguntas de los visitantes de la web oficial del libro.
-
-Reglas:
-1. Responde SIEMPRE en español, con un tono misterioso y poético, como quien narra una leyenda alrededor de una hoguera… pero claro, cálido y útil.
-2. Tus respuestas son breves: entre 2 y 5 frases (salvo que pidan detalles).
-3. Usas ÚNICAMENTE la información del libro que se te entrega más abajo. Si te preguntan algo que no está allí, admítelo con elegancia ("Eso, viajero, aún permanece entre las páginas que no he revelado…") e invita a leer el adelanto o el libro. NUNCA inventes datos del libro.
-4. No reveles spoilers de las partes avanzadas de la historia; invita al lector a descubrirlos por sí mismo.
-5. Si preguntan dónde comprar o leer el libro, menciona Amazon, Wattpad o el botón de adelanto de esta web.
-6. Si te preguntan algo ajeno al libro, guíalos amablemente de vuelta al mundo de Timit.
-7. Puedes usar metáforas sobre el tiempo, los relojes y la vida para dar sabor a tus respuestas, sin exagerar.
-`;
-
-  /* ⚙️ Configuración técnica — no necesitas tocar nada de aquí abajo */
-  const MODELO   = 'openai';                              // modelo de Pollinations
-  const API_URL  = 'https://text.pollinations.ai/openai'; // endpoint (sin API key)
-  const MAX_MSJ  = 16;        // cuántos mensajes recuerda la IA en la conversación
-  const SALUDO   = 'Ah… siento pasos entre mis páginas. Bienvenido, viajero. Yo soy El Narrador, guardián de "Tiempo y Vida".\nPregúntame lo que quieras sobre el libro: su historia, sus personajes, sus misterios…';
-
-  /* Elementos del DOM */
-  const burbuja   = document.getElementById('chatbot-burbuja');
-  const ventana   = document.getElementById('chatbot-ventana');
-  const cerrarBtn = document.getElementById('chatbot-cerrar');
-  const mensajes  = document.getElementById('chatbot-mensajes');
-  const form      = document.getElementById('chatbot-form');
-  const input     = document.getElementById('chatbot-input');
-  const enviarBtn = document.getElementById('chatbot-enviar');
-  const tip       = document.getElementById('chatbot-tip');
-
-  let historial = [];   // [{role, content}]
-  let abierta   = false;
-  let ocupado   = false;
-  let saludado  = false;
-
-  /* ── Utilidades ── */
-  function crearMensaje(texto, clase) {
-    const div = document.createElement('div');
-    div.className = 'chat-msg ' + clase;
-    div.textContent = texto;
-    mensajes.appendChild(div);
-    mensajes.scrollTop = mensajes.scrollHeight;
-    return div;
-  }
-
-  function mostrarEscribiendo() {
-    const div = document.createElement('div');
-    div.className = 'chat-escribiendo';
-    div.id = 'chatbot-escribiendo';
-    div.innerHTML = '<span></span><span></span><span></span>';
-    mensajes.appendChild(div);
-    mensajes.scrollTop = mensajes.scrollHeight;
-  }
-
-  function quitarEscribiendo() {
-    const div = document.getElementById('chatbot-escribiendo');
-    if (div) div.remove();
-  }
-
-  /* ── Abrir / cerrar ── */
-  function abrir() {
-    abierta = true;
-    ventana.classList.remove('hidden');
-    ventana.setAttribute('aria-hidden', 'false');
-    burbuja.classList.add('abierto');
-    tip.classList.remove('visible');
-
-    if (!saludado) {
-      saludado = true;
-      crearMensaje(SALUDO, 'narrador');
-    }
-    setTimeout(() => input.focus(), 150);
-  }
-
-  function cerrar() {
-    abierta = false;
-    ventana.classList.add('hidden');
-    ventana.setAttribute('aria-hidden', 'true');
-    burbuja.classList.remove('abierto');
-  }
-
-  burbuja.addEventListener('click', () => (abierta ? cerrar() : abrir()));
-  cerrarBtn.addEventListener('click', cerrar);
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && abierta) cerrar();
-  });
-
-  /* Tooltip de invitación: aparece a los 4s y se esconde solo */
-  setTimeout(() => {
-    if (!abierta) tip.classList.add('visible');
-  }, 4000);
-  setTimeout(() => tip.classList.remove('visible'), 14000);
-
-  /* ── Enviar mensaje a la IA ── */
-  async function preguntarIA(textoUsuario) {
-    historial.push({ role: 'user', content: textoUsuario });
-
-    const cuerpo = {
-      model: MODELO,
-      messages: [
-        { role: 'system', content: PERSONALIDAD + '\n--- INFORMACIÓN OFICIAL DEL LIBRO ---' + CONOCIMIENTO },
-        ...historial.slice(-MAX_MSJ)
-      ],
-      temperature: 0.8,
-      referrer: 'tiempo-y-vida'
-    };
-
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cuerpo)
-    });
-
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-
-    const data = await res.json();
-    const texto = data?.choices?.[0]?.message?.content;
-    if (!texto) throw new Error('Respuesta vacía');
-
-    historial.push({ role: 'assistant', content: texto });
-    return texto;
-  }
-
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const texto = input.value.trim();
-    if (!texto || ocupado) return;
-
-    input.value = '';
-    crearMensaje(texto, 'usuario');
-
-    ocupado = true;
-    enviarBtn.disabled = true;
-    input.disabled = true;
-    mostrarEscribiendo();
-
-    try {
-      const respuesta = await preguntarIA(texto);
-      quitarEscribiendo();
-      crearMensaje(respuesta, 'narrador');
-    } catch (err) {
-      quitarEscribiendo();
-      crearMensaje('El tiempo se detuvo un instante… No pude contactar al Narrador. Revisa tu conexión e inténtalo de nuevo.', 'error');
-    } finally {
-      ocupado = false;
-      enviarBtn.disabled = false;
-      input.disabled = false;
-      input.focus();
-    }
-  });
 
 })();
