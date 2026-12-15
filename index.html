@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tiempo y Vida</title>
-  <link rel="stylesheet" href="/Tiempo-y-vida/style.css" />
+  <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="ia.css" />
 </head>
 <body>
@@ -124,7 +124,7 @@
         </p>
       </details>
 
-      <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSds9KhUy895AvtsV58eeBa0yp60gaUyJN4Gl2yR_fSJW6jj8w/alreadyresponded?pli=1&pli=1" target="_blank" rel="noopener noreferrer">
+      <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSds9KhUy895AvtsV58eeBa0yp60gaUyJN4Gl2yR_fSJW6jj8w/viewform" target="_blank" rel="noopener noreferrer">
         <img src="/Mi-pagina-web/assets/iconos/file-pdf-solid-full.svg" alt="PDF">
         Recibir libro completo
       </a>
@@ -184,6 +184,10 @@
     <p id="evento-rango-texto" class="evento-rango"></p>
     <p id="evento-rango-desc" class="evento-rango-desc"></p>
     <button id="evento-reiniciar" class="evento-reiniciar-btn">↩ Volver a jugar</button>
+    <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSds9KhUy895AvtsV58eeBa0yp60gaUyJN4Gl2yR_fSJW6jj8w/viewform" target="_blank" rel="noopener noreferrer">
+      <img src="/Mi-pagina-web/assets/iconos/book-solid-full.svg" alt="">
+      Contar qué te pareció
+    </a>
   </div>
 
 </section>
@@ -318,50 +322,48 @@ Su lucidez se fue apagando… ]</p>
 </section>
   </main>
 
-    <!-- Asistente del libro: el botón permanece fijo en la parte inferior -->
-    <section class="ia-panel glass" id="ia-panel" aria-label="Asistente de Tiempo y Vida" hidden>
+    <!-- El Narrador: asistente del libro (el botón queda fijo abajo a la derecha) -->
+    <section class="ia-panel glass" id="ia-panel" aria-label="El Narrador de Tiempo y Vida" hidden>
       <header class="ia-header">
         <div class="ia-heading">
-          <span class="ia-status-dot" aria-hidden="true"></span>
+          <span class="ia-status-dot" id="ia-dot" aria-hidden="true"></span>
           <div>
-            <h2>Asistente de Tiempo y Vida</h2>
-            <p>Pregúntame sobre el libro y su universo</p>
+            <h2>El Narrador</h2>
+            <p id="ia-mode">Pregúntame sobre el libro</p>
           </div>
         </div>
         <button class="ia-close" id="ia-close" type="button" aria-label="Cerrar asistente">×</button>
       </header>
 
-      <div class="ia-usage" aria-live="polite">
-        <div class="ia-usage-top">
-          <span>Uso estimado hoy</span>
-          <strong id="ia-usage-label">0 tokens</strong>
-        </div>
-        <div class="ia-usage-track"><div class="ia-usage-fill" id="ia-usage-fill"></div></div>
-        <small>Estimación local; no representa el límite oficial de Pollinations.</small>
-      </div>
+      <div class="ia-messages" id="ia-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
 
-      <div class="ia-messages" id="ia-messages" role="log" aria-live="polite" aria-relevant="additions">
-        <article class="ia-message ia-bot-message">
-          <span class="ia-message-tag">ASISTENTE</span>
-          <p>¡Hola! Soy el asistente de <em>Tiempo y Vida</em>. Puedes preguntarme sobre la historia, sus personajes o sus ideas. Si algo no está en la información del autor, te lo diré en lugar de inventarlo.</p>
-        </article>
-      </div>
+      <div class="ia-chips" id="ia-chips" aria-label="Preguntas sugeridas"></div>
+
+      <label class="ia-spoilers">
+        <input type="checkbox" id="ia-spoilers">
+        Permitir spoilers
+      </label>
 
       <form class="ia-form" id="ia-form">
         <label class="ia-sr-only" for="ia-input">Escribe tu pregunta</label>
-        <textarea id="ia-input" rows="1" maxlength="1800" placeholder="Escribe tu pregunta..." required></textarea>
+        <textarea id="ia-input" rows="1" maxlength="600" placeholder="Escribe tu pregunta..." required></textarea>
         <button class="ia-send" id="ia-send" type="submit" aria-label="Enviar pregunta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-5.5 18-3.2-7.3L3 11.5Zm9.3 2.2L21 3"/></svg>
         </button>
       </form>
-      <p class="ia-footnote" id="ia-status">La conversación se conserva mientras esta página permanezca abierta.</p>
+      <p class="ia-footnote" id="ia-status">La conversación se conserva mientras esta página siga abierta.</p>
     </section>
 
-    <button class="ia-launcher" id="ia-launcher" type="button" aria-label="Abrir asistente de inteligencia artificial" title="Abrir asistente" aria-expanded="false" aria-controls="ia-panel">
+    <button class="ia-launcher" id="ia-launcher" type="button" aria-label="Abrir a El Narrador, el asistente del libro" title="Preguntar a El Narrador" aria-expanded="false" aria-controls="ia-panel">
       <img src="/Mi-pagina-web/assets/iconos/nano-robot.svg" alt="" />
     </button>
 
   <audio id="audioPlayer" preload="auto"></audio>
+  <script src="script.js"></script>
+  <script src="ia-conocimiento.js"></script>
+  <script src="ia.js"></script>
+</body>
+</html>
   <script src="/Mi-pagina-web/script.js"></script>
   <script src="ia-conocimiento.js"></script>
   <script src="ia.js"></script>
