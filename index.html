@@ -217,7 +217,25 @@
   </div>
 
   <!-- Aviso de bloqueo si ya jugó hoy -->
-  <p id="canje-aviso-bloqueo" class="canje-aviso hidden"></p>
+    <!-- Reloj simbólico de reinicio de 24h -->
+  <div id="reloj-ciclo-wrap" class="reloj-ciclo-wrap">
+    <svg id="reloj-svg" class="reloj-svg" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" class="reloj-esfera" />
+      <!-- Marcas de las 12, 3, 6, 9 -->
+      <line x1="50" y1="10" x2="50" y2="16" class="reloj-marca-12" />
+      <line x1="90" y1="50" x2="84" y2="50" class="reloj-marca" />
+      <line x1="50" y1="90" x2="50" y2="84" class="reloj-marca" />
+      <line x1="10" y1="50" x2="16" y2="50" class="reloj-marca" />
+      <!-- Manecillas -->
+      <line id="manecilla-hora" x1="50" y1="50" x2="50" y2="26" class="reloj-manecilla-h" />
+      <line id="manecilla-min" x1="50" y1="50" x2="50" y2="18" class="reloj-manecilla-m" />
+      <circle cx="50" cy="50" r="3.5" class="reloj-centro" />
+    </svg>
+    <div class="reloj-info">
+      <p id="reloj-estado-titulo" class="reloj-titulo">El reloj marca las 12</p>
+      <p id="canje-aviso-bloqueo" class="reloj-subtitulo">Tu destello diario está listo para reclamar puntos.</p>
+    </div>
+  </div>
 
   <!-- Tarjetas de páginas -->
   <div id="canje-tarjetas" class="canje-tarjetas">
