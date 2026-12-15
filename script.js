@@ -637,7 +637,7 @@
   const NOTA_AUTOR = {
     activo: true, // Cambia a false para ocultar la tarjeta temporalmente
     fecha: "Diciembre 2026",
-    mensaje: "Gracias por acompañar el viaje de Timit. Muy pronto compartiré avances sobre mi próximo manuscrito..."
+    mensaje: "Gracias por acompañar el viaje de Timit. Muy pronto compartiré avances sobre mi próximo manuscrito... (Ya estamos en NoveLista, seria de gran apoyo si me leen un poco por allí."
   };
 
   const notaSec = document.getElementById('autor-nota-section');
