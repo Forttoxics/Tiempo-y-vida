@@ -706,3 +706,235 @@
   setInterval(actualizarReloj, 30000); // Actualiza cada 30 segundos
   window.addEventListener('tv:juegoCompletado', actualizarReloj);
 })();
+
+/* ══════════════════════════════════════════════
+   RACHA FLOTANTE + RELOJ-TUNING + LIMBO TEMPORAL
+   ══════════════════════════════════════════════ */
+(function () {
+  const KEY_PUNTOS = 'tv_puntos';
+  const KEY_TUNING = 'tv_reloj_tuning_v1';
+  const KEY_RACHA  = 'tv_racha_data';
+
+  /* ── 1. Racha Diaria Flotante ── */
+  const btnRacha = document.getElementById('racha-flotante');
+  const elRachaDias = document.getElementById('racha-dias');
+  const elRachaPts  = document.getElementById('racha-pts-mini');
+
+  function actualizarRacha() {
+    const hoy = new Date().toISOString().slice(0, 10);
+    let data = { dias: 1, ultimaFecha: hoy };
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY_RACHA));
+      if (saved && saved.ultimaFecha) {
+        if (saved.ultimaFecha === hoy) {
+          data = saved;
+        } else {
+          const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          data.dias = (saved.ultimaFecha === ayer) ? saved.dias + 1 : 1;
+          data.ultimaFecha = hoy;
+        }
+      }
+    } catch {}
+    localStorage.setItem(KEY_RACHA, JSON.stringify(data));
+    if (elRachaDias) elRachaDias.textContent = `${data.dias} ${data.dias === 1 ? 'día' : 'días'}`;
+  }
+
+  if (btnRacha) {
+    btnRacha.addEventListener('click', () => {
+      const sec = document.getElementById('tuning-section');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  /* ── 2. Catálogo de Piezas SVG y Efectos (100 pts cada FX) ── */
+  const CATALOGO = {
+    esferas: [
+      { id: 'esf_base', nombre: 'Esfera Nocturna', desc: 'El reloj clásico del pueblo de Timit.', costo: 0, fill: 'rgba(8,17,29,0.85)', stroke: '#8fd3ff' },
+      { id: 'esf_atenas', nombre: 'Mármol de Atenas', desc: 'Inspirada en el Liceo de Sócrates.', costo: 20, fill: 'url(#grad-atenas)', stroke: '#f5f7ff' },
+      { id: 'esf_destello', nombre: 'Cristal de Destello', desc: 'Refleja los momentos limitados de la vida.', costo: 20, fill: 'url(#grad-destello)', stroke: '#ff7ab6' },
+    ],
+    agujas: [
+      { id: 'agu_base', nombre: 'Agujas Clásicas', desc: 'Sobrias y precisas.', costo: 0, tipo: 'base' },
+      { id: 'agu_espada', nombre: 'Espadas de Tiempo', desc: 'Manecillas afiladas estilo guardián.', costo: 30, tipo: 'espada' },
+      { id: 'agu_pluma', nombre: 'Plumas de Timit', desc: 'Como la tinta con la que mejora su caligrafía.', costo: 30, tipo: 'pluma' },
+    ],
+    accesorios: [
+      {
+        id: 'acc_ninguno', nombre: 'Sin detalle', desc: 'Esfera despejada.', costo: 0,
+        svg: ''
+      },
+      {
+        id: 'acc_burbujas', nombre: 'Letras de Burbujas', desc: 'Números hechos de burbujas flotantes.', costo: 40,
+        fxId: 'fx_burbujas', fxNombre: 'Burbujas en la web', fxCosto: 100,
+        svg: `
+          <circle cx="100" cy="30" r="7" fill="rgba(143,211,255,0.25)" stroke="#8fd3ff" stroke-width="1.5"/>
+          <circle cx="170" cy="100" r="6" fill="rgba(143,211,255,0.25)" stroke="#8fd3ff" stroke-width="1.5"/>
+          <circle cx="100" cy="170" r="7" fill="rgba(143,211,255,0.25)" stroke="#8fd3ff" stroke-width="1.5"/>
+          <circle cx="30" cy="100" r="6" fill="rgba(143,211,255,0.25)" stroke="#8fd3ff" stroke-width="1.5"/>
+          <circle cx="145" cy="52" r="4" fill="rgba(255,122,182,0.3)" stroke="#ff7ab6" stroke-width="1"/>
+          <circle cx="55" cy="148" r="4" fill="rgba(255,122,182,0.3)" stroke="#ff7ab6" stroke-width="1"/>`
+      },
+      {
+        id: 'acc_lampara', nombre: 'Lámpara de Sócrates', desc: 'La luz que no se apaga bajo la tormenta.', costo: 40,
+        fxId: 'fx_destellos', fxNombre: 'Destellos de Lámpara', fxCosto: 100,
+        svg: `
+          <path d="M92 142 L108 142 L104 156 L96 156 Z" fill="#ffd166" opacity="0.85"/>
+          <circle cx="100" cy="136" r="6" fill="#fff3b0"/>
+          <circle cx="100" cy="136" r="14" fill="rgba(255,209,102,0.2)"/>`
+      },
+      {
+        id: 'acc_fuego', nombre: 'Brasas de Hoguera', desc: 'El fuego que enseña a observar la realidad.', costo: 40,
+        fxId: 'fx_chispas', fxNombre: 'Chispas de Hoguera', fxCosto: 100,
+        svg: `
+          <path d="M100 132 C108 144, 106 156, 100 158 C94 156, 92 144, 100 132 Z" fill="#ff7ab6"/>
+          <path d="M100 140 C104 147, 103 154, 100 155 C97 154, 96 147, 100 140 Z" fill="#ffd166"/>`
+      },
+      {
+        id: 'acc_lluvia', nombre: 'Gotas de Lluvia', desc: 'Recuerdo del encuentro bajo la lluvia.', costo: 40,
+        fxId: 'fx_lluvia', fxNombre: 'Lluvia de Atenas', fxCosto: 100,
+        svg: `
+          <path d="M65 55 Q68 62 65 65 Q62 62 65 55 Z" fill="#8fd3ff"/>
+          <path d="M135 60 Q138 67 135 70 Q132 67 135 60 Z" fill="#8fd3ff"/>
+          <path d="M72 130 Q75 137 72 140 Q69 137 72 130 Z" fill="#8fd3ff"/>`
+      }
+    ]
+  };
+
+  /* ── 3. Estado guardado ── */
+  let state = {
+    comprados: ['esf_base', 'agu_base', 'acc_ninguno'],
+    fxComprados: [],
+    equipado: { esferas: 'esf_base', agujas: 'agu_base', accesorios: 'acc_ninguno' },
+    fxActivo: null // Solo 1 animación global activa a la vez
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY_TUNING));
+    if (saved) state = { ...state, ...saved };
+  } catch {}
+
+  function saveState() {
+    localStorage.setItem(KEY_TUNING, JSON.stringify(state));
+  }
+
+  function getPts() {
+    return parseInt(localStorage.getItem(KEY_PUNTOS) || '0', 10);
+  }
+
+  function setPts(n) {
+    localStorage.setItem(KEY_PUNTOS, String(n));
+    const elCanje = document.getElementById('canje-puntos-total');
+    if (elCanje) elCanje.textContent = `${n} pts disponibles`;
+    actualizarSaldoUI();
+  }
+
+  function actualizarSaldoUI() {
+    const pts = getPts();
+    const elTuningPts = document.getElementById('tuning-puntos-txt');
+    if (elTuningPts) elTuningPts.textContent = `${pts} pts`;
+    if (elRachaPts) elRachaPts.textContent = `${pts} pts`;
+  }
+
+  /* ── 4. Renderizar el Reloj SVG ── */
+  function renderRelojSVG() {
+    const esf = CATALOGO.esferas.find(x => x.id === state.equipado.esferas) || CATALOGO.esferas[0];
+    const agu = CATALOGO.agujas.find(x => x.id === state.equipado.agujas) || CATALOGO.agujas[0];
+    const acc = CATALOGO.accesorios.find(x => x.id === state.equipado.accesorios) || CATALOGO.accesorios[0];
+
+    const svgEsfera = document.getElementById('svg-esfera');
+    const svgCapaAcc = document.getElementById('svg-capa-accesorio');
+    const svgManecillas = document.getElementById('svg-manecillas');
+
+    if (svgEsfera) {
+      svgEsfera.setAttribute('fill', esf.fill);
+      svgEsfera.setAttribute('stroke', esf.stroke);
+    }
+    if (svgCapaAcc) {
+      svgCapaAcc.innerHTML = acc.svg || '';
+    }
+    if (svgManecillas) {
+      if (agu.tipo === 'espada') {
+        svgManecillas.innerHTML = `
+          <polygon points="100,46 104,100 96,100" fill="#ff7ab6" />
+          <polygon points="146,100 100,103 100,97" fill="#8fd3ff" />`;
+      } else if (agu.tipo === 'pluma') {
+        svgManecillas.innerHTML = `
+          <path d="M100 100 Q92 72 100 48 Q108 72 100 100 Z" fill="#ffd166" />
+          <path d="M100 100 Q124 93 145 100 Q124 107 100 100 Z" fill="#8fd3ff" />`;
+      } else {
+        svgManecillas.innerHTML = `
+          <line x1="100" y1="100" x2="100" y2="54" stroke="#f5f7ff" stroke-width="4.5" stroke-linecap="round" />
+          <line x1="100" y1="100" x2="138" y2="100" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round" />`;
+      }
+    }
+  }
+
+  /* ── 5. Motor de Efectos Ambientales (1 solo activo a la vez) ── */
+  const fxLayer = document.getElementById('tuning-fx-layer');
+  const elFxActual = document.getElementById('tuning-anim-actual');
+
+  function aplicarEfectoGlobal(fxId) {
+    state.fxActivo = fxId;
+    saveState();
+
+    if (!fxLayer) return;
+    fxLayer.innerHTML = '';
+
+    const accObj = CATALOGO.accesorios.find(a => a.fxId === fxId);
+    if (elFxActual) elFxActual.textContent = accObj ? accObj.fxNombre : 'Ninguno';
+    if (!fxId) return;
+
+    // Cantidad moderada (18 elementos) para fluidez total sin lag
+    const count = 18;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = 'fx-particula';
+      el.style.left = `${Math.random() * 100}%`;
+      const dur = 5 + Math.random() * 6;
+      const delay = -(Math.random() * 8);
+      el.style.animationDuration = `${dur}s`;
+      el.style.animationDelay = `${delay}s`;
+
+      if (fxId === 'fx_burbujas') {
+        const size = 10 + Math.random() * 18;
+        el.classList.add('fx-burbuja');
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+      } else if (fxId === 'fx_destellos') {
+        const size = 4 + Math.random() * 6;
+        el.classList.add('fx-destello');
+        el.style.top = `${Math.random() * 100}%`;
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+      } else if (fxId === 'fx_chispas') {
+        el.classList.add('fx-chispa');
+      } else if (fxId === 'fx_lluvia') {
+        el.classList.add('fx-lluvia');
+        el.style.animationDuration = `${1.1 + Math.random() * 0.8}s`;
+      }
+      fxLayer.appendChild(el);
+    }
+  }
+
+  /* ── 6. Renderizar Catálogo y Pestañas ── */
+  let catActual = 'esferas';
+  const grid = document.getElementById('tuning-items-grid');
+
+  function renderCatalogo() {
+    if (!grid) return;
+    grid.innerHTML = '';
+    const pts = getPts();
+    const items = CATALOGO[catActual] || [];
+
+    items.forEach(item => {
+      const comprado = state.comprados.includes(item.id);
+      const equipado = state.equipado[catActual] === item.id;
+
+      const card = document.createElement('div');
+      card.className = `tuning-item ${equipado ? 'equipado' : ''}`;
+
+      let botonesHTML = '';
+      if (!comprado) {
+        botonesHTML += `<button class="t-btn" data-action="buy" data-id="${item.id}" ${pts < item.costo ? 'disabled' : ''}>🪙 Comprar (${item.costo} pts)</button>`;
+      } else {
+
