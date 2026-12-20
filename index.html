@@ -219,6 +219,84 @@
 
 <section class="glass" id="canje-section">
 
+  <section class="glass" id="tuning-section">
+  <div class="tuning-header">
+    <div>
+      <h2 class="tuning-titulo">⚙️ Reloj-Tuning de Timit</h2>
+      <p class="tuning-sub">Personaliza tu reloj con tokens y desbloquea efectos para toda la web</p>
+    </div>
+    <div class="tuning-saldo">
+      <img src="/Mi-pagina-web/assets/iconos/puntos/moneda.svg" alt="Tokens" class="canje-moneda-icono" />
+      <span id="tuning-puntos-txt">0 pts</span>
+    </div>
+  </div>
+
+  <!-- Aviso de Limbo Temporal (se activa al pasar +45s editando) -->
+  <div id="limbo-banner" class="limbo-banner hidden">
+    ⏳ <strong>Limbo Temporal activo:</strong> Llevas tanto tiempo observando el reloj que el tiempo a tu alrededor se ha ralentizado...
+  </div>
+
+  <div class="tuning-workspace">
+    <!-- Lienzo SVG del Reloj Personalizable -->
+    <div class="tuning-preview-card">
+      <svg id="tuning-reloj-svg" class="tuning-reloj-svg" viewBox="0 0 200 200" aria-label="Tu reloj personalizado">
+        <defs>
+          <radialGradient id="grad-atenas" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#090d16" />
+          </radialGradient>
+          <radialGradient id="grad-destello" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2a1b3d" />
+            <stop offset="100%" stop-color="#0b132b" />
+          </radialGradient>
+        </defs>
+
+        <!-- Aro exterior y esfera base -->
+        <circle id="svg-aro-ext" cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4" />
+        <circle id="svg-esfera" cx="100" cy="100" r="84" fill="rgba(8,17,29,0.85)" stroke="#8fd3ff" stroke-width="2.5" />
+
+        <!-- Marcas horarias estándar -->
+        <g id="svg-marcas-base" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" stroke-linecap="round">
+          <line x1="100" y1="22" x2="100" y2="32" stroke="#ff7ab6" stroke-width="3.5" />
+          <line x1="178" y1="100" x2="168" y2="100" />
+          <line x1="100" y1="178" x2="100" y2="168" />
+          <line x1="22" y1="100" x2="32" y2="100" />
+        </g>
+
+        <!-- Capa de Accesorios SVG (se rellena dinámicamente) -->
+        <g id="svg-capa-accesorio"></g>
+
+        <!-- Manecillas dinámicas -->
+        <g id="svg-manecillas">
+          <line id="svg-aguja-h" x1="100" y1="100" x2="100" y2="54" stroke="#f5f7ff" stroke-width="4.5" stroke-linecap="round" />
+          <line id="svg-aguja-m" x1="100" y1="100" x2="138" y2="100" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round" />
+        </g>
+
+        <!-- Centro -->
+        <circle cx="100" cy="100" r="6" fill="#ff7ab6" />
+        <circle cx="100" cy="100" r="2.5" fill="#fff" />
+      </svg>
+
+      <!-- Control de Animación Global Activa (máximo 1 a la vez) -->
+      <div class="tuning-anim-control">
+        <span class="tuning-anim-label">Efecto global activo:</span>
+        <strong id="tuning-anim-actual">Ninguno</strong>
+      </div>
+    </div>
+
+    <!-- Catálogo de Piezas y Efectos -->
+    <div class="tuning-catalogo">
+      <div class="tuning-tabs" role="tablist">
+        <button type="button" class="tuning-tab active" data-cat="esferas">Esferas (20 pts)</button>
+        <button type="button" class="tuning-tab" data-cat="agujas">Manecillas (30 pts)</button>
+        <button type="button" class="tuning-tab" data-cat="accesorios">Detalles + FX (40 / 100 pts)</button>
+      </div>
+      <div id="tuning-items-grid" class="tuning-items-grid"></div>
+    </div>
+  </div>
+</section>
+
+
   <!-- Cabecera con puntos disponibles -->
   <div id="canje-header">
     <h2 id="canje-titulo">🪙 Tienda de Fragmentos</h2>
