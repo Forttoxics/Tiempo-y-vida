@@ -884,7 +884,6 @@
     if (elFxActual) elFxActual.textContent = accObj ? accObj.fxNombre : 'Ninguno';
     if (!fxId) return;
 
-    // Cantidad moderada (18 elementos) para fluidez total sin lag
     const count = 18;
     for (let i = 0; i < count; i++) {
       const el = document.createElement('span');
@@ -937,4 +936,122 @@
       if (!comprado) {
         botonesHTML += `<button class="t-btn" data-action="buy" data-id="${item.id}" ${pts < item.costo ? 'disabled' : ''}>🪙 Comprar (${item.costo} pts)</button>`;
       } else {
+        botonesHTML += `<button class="t-btn" data-action="equip" data-id="${item.id}" ${equipado ? 'disabled' : ''}>${equipado ? '✅ Equipado' : 'Equipar pieza'}</button>`;
+      }
 
+      if (item.fxId) {
+        const fxComprado = state.fxComprados.includes(item.fxId);
+        const fxEncendido = state.fxActivo === item.fxId;
+
+        if (!comprado) {
+          botonesHTML += `<button class="t-btn" disabled>🔒 Requiere pieza para FX</button>`;
+        } else if (!fxComprado) {
+          botonesHTML += `<button class="t-btn" data-action="buy-fx" data-fx="${item.fxId}" ${pts < item.fxCosto ? 'disabled' : ''}>✨ Desbloquear FX (${item.fxCosto} pts)</button>`;
+        } else {
+          botonesHTML += `<button class="t-btn ${fxEncendido ? 'fx-on' : ''}" data-action="toggle-fx" data-fx="${item.fxId}">${fxEncendido ? '⏸ Desactivar FX' : '▶ Activar FX'}</button>`;
+        }
+      }
+
+      card.innerHTML = `
+        <div>
+          <h3 class="tuning-item-title">${item.nombre}</h3>
+          <p class="tuning-item-desc">${item.desc}</p>
+        </div>
+        <div class="tuning-item-actions">
+          ${botonesHTML}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  if (grid) {
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || btn.disabled) return;
+
+      registrarActividadTuning();
+      const action = btn.dataset.action;
+      const pts = getPts();
+
+      if (action === 'buy') {
+        const item = CATALOGO[catActual].find(x => x.id === btn.dataset.id);
+        if (item && pts >= item.costo) {
+          setPts(pts - item.costo);
+          state.comprados.push(item.id);
+          state.equipado[catActual] = item.id;
+          saveState();
+        }
+      } else if (action === 'equip') {
+        state.equipado[catActual] = btn.dataset.id;
+        saveState();
+      } else if (action === 'buy-fx') {
+        const item = CATALOGO.accesorios.find(x => x.fxId === btn.dataset.fx);
+        if (item && pts >= item.fxCosto) {
+          setPts(pts - item.fxCosto);
+          state.fxComprados.push(item.fxId);
+          aplicarEfectoGlobal(item.fxId);
+        }
+      } else if (action === 'toggle-fx') {
+        const nuevoFx = (state.fxActivo === btn.dataset.fx) ? null : btn.dataset.fx;
+        aplicarEfectoGlobal(nuevoFx);
+      }
+
+      renderRelojSVG();
+      renderCatalogo();
+    });
+  }
+
+  document.querySelectorAll('.tuning-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tuning-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      catActual = tab.dataset.cat;
+      registrarActividadTuning();
+      renderCatalogo();
+    });
+  });
+
+  /* ── 7. Easter Egg: Limbo Temporal (si pasa +45s mirando/editando el reloj) ── */
+  let segundosEditando = 0;
+  let enTaller = false;
+  const tuningSec = document.getElementById('tuning-section');
+  const limboBanner = document.getElementById('limbo-banner');
+
+  function registrarActividadTuning() {
+    enTaller = true;
+  }
+
+  if (tuningSec) {
+    tuningSec.addEventListener('mouseenter', () => { enTaller = true; });
+    tuningSec.addEventListener('mouseleave', () => {
+      enTaller = false;
+      segundosEditando = 0;
+      document.body.classList.remove('en-limbo');
+      if (limboBanner) limboBanner.classList.add('hidden');
+    });
+  }
+
+  setInterval(() => {
+    if (!enTaller) return;
+    segundosEditando++;
+    if (segundosEditando >= 45 && !document.body.classList.contains('en-limbo')) {
+      document.body.classList.add('en-limbo');
+      if (limboBanner) limboBanner.classList.remove('hidden');
+    }
+  }, 1000);
+
+  /* ── Arranque inicial ── */
+  actualizarRacha();
+  actualizarSaldoUI();
+  renderRelojSVG();
+  renderCatalogo();
+  aplicarEfectoGlobal(state.fxActivo);
+
+  window.addEventListener('tv:juegoCompletado', () => {
+    setTimeout(() => {
+      actualizarSaldoUI();
+      renderCatalogo();
+    }, 100);
+  });
+})();
