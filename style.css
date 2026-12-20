@@ -1030,3 +1030,324 @@ h1.done::after{
   font-size: 0.82rem;
   color: var(--muted);
 }
+
+/* ══════════════════════════════════════════════
+   RACHA FLOTANTE + RELOJ-TUNING + EFECTOS WEB
+   ══════════════════════════════════════════════ */
+
+.racha-flotante {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 18, 30, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.racha-flotante:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.racha-fuego {
+  filter: drop-shadow(0 0 6px rgba(255, 122, 182, 0.8));
+}
+
+.racha-sep { opacity: 0.4; }
+#racha-pts-mini { color: var(--accent2); }
+
+/* ── Taller Reloj-Tuning ── */
+#tuning-section {
+  padding: 28px;
+  display: grid;
+  gap: 20px;
+}
+
+.tuning-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tuning-titulo {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--accent2);
+}
+
+.tuning-sub {
+  margin: 4px 0 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.tuning-saldo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.limbo-banner {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(143, 211, 255, 0.14), rgba(255, 122, 182, 0.14));
+  border: 1px solid var(--accent2);
+  color: var(--text);
+  font-size: 0.84rem;
+  text-align: center;
+  animation: pulsoLimbo 3s ease-in-out infinite;
+}
+.limbo-banner.hidden { display: none; }
+
+@keyframes pulsoLimbo {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.01); }
+}
+
+.tuning-workspace {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.tuning-preview-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.tuning-reloj-svg {
+  width: 175px;
+  height: 175px;
+  filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.5));
+  transition: transform 0.6s ease;
+}
+
+/* Modo Limbo Temporal en el reloj */
+body.en-limbo .tuning-reloj-svg {
+  animation: girarLimbo 16s linear infinite;
+}
+body.en-limbo .bg {
+  filter: hue-rotate(35deg) saturate(1.3) blur(1px);
+  transition: filter 2s ease;
+}
+
+@keyframes girarLimbo {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(-180deg) scale(1.04); }
+  100% { transform: rotate(-360deg) scale(1); }
+}
+
+.tuning-anim-control {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 8px 12px;
+  border-radius: 12px;
+  width: 100%;
+}
+.tuning-anim-control strong {
+  display: block;
+  color: var(--accent2);
+  margin-top: 2px;
+}
+
+/* ── Pestañas y tarjetas de piezas ── */
+.tuning-catalogo {
+  display: grid;
+  gap: 14px;
+}
+
+.tuning-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tuning-tab {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tuning-tab.active,
+.tuning-tab:hover {
+  background: rgba(143, 211, 255, 0.16);
+  border-color: var(--accent2);
+  color: var(--text);
+}
+
+.tuning-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.tuning-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tuning-item.equipado {
+  border-color: var(--accent2);
+  background: rgba(143, 211, 255, 0.08);
+}
+
+.tuning-item-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tuning-item-desc {
+  margin: 4px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.tuning-item-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.t-btn {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.t-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+.t-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.t-btn.fx-on {
+  background: rgba(255, 122, 182, 0.25);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ── Capa de Efectos Ambientales (1 activo a la vez) ── */
+.tuning-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.fx-particula {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+/* FX 1: Burbujas */
+.fx-burbuja {
+  bottom: -40px;
+  border-radius: 50%;
+  border: 1px solid rgba(143, 211, 255, 0.55);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), rgba(143, 211, 255, 0.05));
+  animation: subirBurbuja linear infinite;
+}
+@keyframes subirBurbuja {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  15%  { opacity: 0.8; }
+  85%  { opacity: 0.6; }
+  100% { transform: translateY(-110vh) translateX(25px); opacity: 0; }
+}
+
+/* FX 2: Destellos de Lámpara */
+.fx-destello {
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 12px #ffd166, 0 0 24px #ff7ab6;
+  animation: parpadeoDestello ease-in-out infinite;
+}
+@keyframes parpadeoDestello {
+  0%, 100% { transform: scale(0.5); opacity: 0.15; }
+  50%      { transform: scale(1.3); opacity: 0.9; }
+}
+
+/* FX 3: Chispas de Hoguera */
+.fx-chispa {
+  bottom: -15px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff7ab6;
+  box-shadow: 0 0 8px #ff5e3a;
+  animation: subirChispa ease-out infinite;
+}
+@keyframes subirChispa {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-85vh) translateX(-30px) scale(0.2); opacity: 0; }
+}
+
+/* FX 4: Lluvia de Atenas */
+.fx-lluvia {
+  top: -30px;
+  width: 1.5px;
+  height: 22px;
+  background: linear-gradient(to bottom, transparent, rgba(143, 211, 255, 0.65));
+  animation: caerLluvia linear infinite;
+}
+@keyframes caerLluvia {
+  0%   { transform: translateY(0) rotate(12deg); opacity: 0.7; }
+  100% { transform: translateY(110vh) translateX(-40px) rotate(12deg); opacity: 0.1; }
+}
+
+@media (max-width: 720px) {
+  .tuning-workspace {
+    grid-template-columns: 1fr;
+  }
+}
