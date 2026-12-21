@@ -18,10 +18,46 @@
 
   <!-- Racha Flotante + Acceso rápido al Reloj-Tuning -->
   <button id="racha-flotante" class="racha-flotante" type="button" title="Abrir Taller de Reloj-Tuning">
-    <span class="racha-fuego">🔥</span>
-    <span id="racha-dias">1 día</span>
-    <span class="racha-sep">·</span>
-    <span id="racha-pts-mini">0 pts</span>
+  <!-- Contenedor de efectos ambientales y destello diario -->
+  <div id="tuning-fx-layer" class="tuning-fx-layer" aria-hidden="true"></div>
+  <div id="destello-diario-overlay" class="destello-diario-overlay" aria-hidden="true">
+    <div class="destello-onda"></div>
+    <div class="destello-texto">✨ Nuevo destello diario · Racha aumentada</div>
+  </div>
+
+  <!-- Mascota Flotante: Tu Reloj Personalizado + Contador de Días -->
+  <div id="reloj-mascota" class="reloj-mascota" role="button" tabindex="0" title="Arrástrame o tócame para tunear tu reloj">
+    <div class="mascota-badge">🔥 <span id="racha-dias">1 día</span></div>
+    <svg id="mascota-reloj-svg" class="mascota-reloj-svg" viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="grad-atenas" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1e293b" />
+          <stop offset="100%" stop-color="#090d16" />
+        </radialGradient>
+        <radialGradient id="grad-destello" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#2a1b3d" />
+          <stop offset="100%" stop-color="#0b132b" />
+        </radialGradient>
+      </defs>
+      <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="4" />
+      <circle id="svg-esfera" cx="100" cy="100" r="84" fill="rgba(8,17,29,0.88)" stroke="#8fd3ff" stroke-width="3" />
+      <g stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round">
+        <line x1="100" y1="22" x2="100" y2="32" stroke="#ff7ab6" stroke-width="3.5" />
+        <line x1="178" y1="100" x2="168" y2="100" />
+        <line x1="100" y1="178" x2="100" y2="168" />
+        <line x1="22" y1="100" x2="32" y2="100" />
+      </g>
+      <g id="svg-capa-accesorio"></g>
+      <g id="svg-manecillas">
+        <line x1="100" y1="100" x2="100" y2="54" stroke="#f5f7ff" stroke-width="4.5" stroke-linecap="round" />
+        <line x1="100" y1="100" x2="138" y2="100" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <circle cx="100" cy="100" r="6" fill="#ff7ab6" />
+      <circle cx="100" cy="100" r="2.5" fill="#fff" />
+    </svg>
+    <span class="mascota-pts" id="racha-pts-mini">0 pts</span>
+  </div>
+
   </button>
 
 
