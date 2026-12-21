@@ -870,13 +870,13 @@
   }
 
   /* ── 5. Motor de Efectos Ambientales (1 solo activo a la vez) ── */
+    /* ── 5. Efectos Ambientales (1 a la vez) ── */
   const fxLayer = document.getElementById('tuning-fx-layer');
   const elFxActual = document.getElementById('tuning-anim-actual');
 
   function aplicarEfectoGlobal(fxId) {
     state.fxActivo = fxId;
     saveState();
-
     if (!fxLayer) return;
     fxLayer.innerHTML = '';
 
@@ -884,15 +884,12 @@
     if (elFxActual) elFxActual.textContent = accObj ? accObj.fxNombre : 'Ninguno';
     if (!fxId) return;
 
-    const count = 18;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < 18; i++) {
       const el = document.createElement('span');
       el.className = 'fx-particula';
       el.style.left = `${Math.random() * 100}%`;
-      const dur = 5 + Math.random() * 6;
-      const delay = -(Math.random() * 8);
-      el.style.animationDuration = `${dur}s`;
-      el.style.animationDelay = `${delay}s`;
+      el.style.animationDuration = `${5 + Math.random() * 6}s`;
+      el.style.animationDelay = `${-(Math.random() * 8)}s`;
 
       if (fxId === 'fx_burbujas') {
         const size = 10 + Math.random() * 18;
@@ -915,7 +912,7 @@
     }
   }
 
-  /* ── 6. Renderizar Catálogo y Pestañas ── */
+  /* ── 6. Catálogo ── */
   let catActual = 'esferas';
   const grid = document.getElementById('tuning-items-grid');
 
@@ -928,27 +925,25 @@
     items.forEach(item => {
       const comprado = state.comprados.includes(item.id);
       const equipado = state.equipado[catActual] === item.id;
-
       const card = document.createElement('div');
       card.className = `tuning-item ${equipado ? 'equipado' : ''}`;
 
       let botonesHTML = '';
       if (!comprado) {
-        botonesHTML += `<button class="t-btn" data-action="buy" data-id="${item.id}" ${pts < item.costo ? 'disabled' : ''}>🪙 Comprar (${item.costo} pts)</button>`;
+        botonesHTML += `<button class="t-btn" data-action="buy" data-id="${item.id}" ${pts < item.costo ? 'disabled' : ''}>🪙 ${item.costo} pts</button>`;
       } else {
-        botonesHTML += `<button class="t-btn" data-action="equip" data-id="${item.id}" ${equipado ? 'disabled' : ''}>${equipado ? '✅ Equipado' : 'Equipar pieza'}</button>`;
+        botonesHTML += `<button class="t-btn" data-action="equip" data-id="${item.id}" ${equipado ? 'disabled' : ''}>${equipado ? '✅ Equipado' : 'Equipar'}</button>`;
       }
 
       if (item.fxId) {
         const fxComprado = state.fxComprados.includes(item.fxId);
         const fxEncendido = state.fxActivo === item.fxId;
-
         if (!comprado) {
-          botonesHTML += `<button class="t-btn" disabled>🔒 Requiere pieza para FX</button>`;
+          botonesHTML += `<button class="t-btn" disabled>🔒 FX (100 pts)</button>`;
         } else if (!fxComprado) {
-          botonesHTML += `<button class="t-btn" data-action="buy-fx" data-fx="${item.fxId}" ${pts < item.fxCosto ? 'disabled' : ''}>✨ Desbloquear FX (${item.fxCosto} pts)</button>`;
+          botonesHTML += `<button class="t-btn" data-action="buy-fx" data-fx="${item.fxId}" ${pts < item.fxCosto ? 'disabled' : ''}>✨ FX (${item.fxCosto} pts)</button>`;
         } else {
-          botonesHTML += `<button class="t-btn ${fxEncendido ? 'fx-on' : ''}" data-action="toggle-fx" data-fx="${item.fxId}">${fxEncendido ? '⏸ Desactivar FX' : '▶ Activar FX'}</button>`;
+          botonesHTML += `<button class="t-btn ${fxEncendido ? 'fx-on' : ''}" data-action="toggle-fx" data-fx="${item.fxId}">${fxEncendido ? '⏸ Apagar FX' : '▶ Activar FX'}</button>`;
         }
       }
 
@@ -969,8 +964,6 @@
     grid.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn || btn.disabled) return;
-
-      registrarActividadTuning();
       const action = btn.dataset.action;
       const pts = getPts();
 
@@ -993,8 +986,7 @@
           aplicarEfectoGlobal(item.fxId);
         }
       } else if (action === 'toggle-fx') {
-        const nuevoFx = (state.fxActivo === btn.dataset.fx) ? null : btn.dataset.fx;
-        aplicarEfectoGlobal(nuevoFx);
+        aplicarEfectoGlobal(state.fxActivo === btn.dataset.fx ? null : btn.dataset.fx);
       }
 
       renderRelojSVG();
@@ -1007,37 +999,36 @@
       document.querySelectorAll('.tuning-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       catActual = tab.dataset.cat;
-      registrarActividadTuning();
       renderCatalogo();
     });
   });
 
-  /* ── 7. Easter Egg: Limbo Temporal (si pasa +45s mirando/editando el reloj) ── */
-  let segundosEditando = 0;
-  let enTaller = false;
-  const tuningSec = document.getElementById('tuning-section');
-  const limboBanner = document.getElementById('limbo-banner');
+  /* ── 7. Limbo Temporal (Manual con botón + Automático tras 45s abierto) ── */
+  let segundosAbierto = 0;
+  let limboManual = false;
 
-  function registrarActividadTuning() {
-    enTaller = true;
+  function setLimbo(activo) {
+    document.body.classList.toggle('en-limbo', activo);
+    if (limboBanner) limboBanner.classList.toggle('hidden', !activo);
+    if (btnLimboManual) btnLimboManual.classList.toggle('active', activo);
   }
 
-  if (tuningSec) {
-    tuningSec.addEventListener('mouseenter', () => { enTaller = true; });
-    tuningSec.addEventListener('mouseleave', () => {
-      enTaller = false;
-      segundosEditando = 0;
-      document.body.classList.remove('en-limbo');
-      if (limboBanner) limboBanner.classList.add('hidden');
+  function desactivarLimboAuto() {
+    segundosAbierto = 0;
+    if (!limboManual) setLimbo(false);
+  }
+
+  if (btnLimboManual) {
+    btnLimboManual.addEventListener('click', () => {
+      limboManual = !limboManual;
+      setLimbo(limboManual);
     });
   }
 
   setInterval(() => {
-    if (!enTaller) return;
-    segundosEditando++;
-    if (segundosEditando >= 45 && !document.body.classList.contains('en-limbo')) {
-      document.body.classList.add('en-limbo');
-      if (limboBanner) limboBanner.classList.remove('hidden');
+    if (tuningPanel && !tuningPanel.hidden && !limboManual) {
+      segundosAbierto++;
+      if (segundosAbierto >= 45) setLimbo(true);
     }
   }, 1000);
 
@@ -1055,3 +1046,4 @@
     }, 100);
   });
 })();
+
