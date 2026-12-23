@@ -1,0 +1,63 @@
+/* ═══════════════════════════════════════════════════════════
+   LETRAS EN PIEDRA · piedra.css
+   Títulos y frases quedan "grabados" en piedra. Una copia de la misma
+   letra se ilumina como si una lámpara pasara sobre ella:
+     · la luz sigue el cursor o el dedo (piedra.js pone --lx / --ly)
+     · y un barrido lento pasa solo de vez en cuando
+   En el Limbo el barrido se hace más lento (lo ralentiza efectos.js)
+   y la luz se vuelve violeta.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  --luz-a: rgba(255, 238, 196, .96);   /* centro de la luz */
+  --luz-b: rgba(255, 196, 120, .6);    /* borde cálido */
+  --luz-brillo: rgba(255, 205, 130, .55);
+}
+
+/* Relieve grabado: borde superior oscuro (el hueco) y filo inferior claro */
+.piedra {
+  position: relative;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .72), 0 1px 0 rgba(255, 255, 255, .17), 0 3px 8px rgba(0, 0, 0, .35);
+}
+/* Los títulos grandes además toman color de roca */
+.piedra-roca { color: #c6cfdf; }
+
+/* La "sombra" iluminada: la misma letra, encima, que solo se ve donde llega la luz */
+.piedra::before {
+  content: attr(data-t);
+  content: attr(data-t) / "";             /* los lectores de pantalla no la repiten */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  background:
+    radial-gradient(circle 120px at var(--lx, -999px) var(--ly, -999px), var(--luz-a) 0, var(--luz-b) 46%, transparent 74%),
+    linear-gradient(100deg, transparent 43%, var(--luz-a) 50%, transparent 57%);
+  background-size: 100% 100%, 260% 100%;
+  background-position: 0 0, 130% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 5px var(--luz-brillo));
+  animation: piedraBarrido 10s ease-in-out infinite;
+  animation-delay: var(--dl, 0s);
+}
+@keyframes piedraBarrido {
+  0%, 10%   { background-position: 0 0, 130% 0; }
+  52%, 100% { background-position: 0 0, -30% 0; }
+}
+
+/* Limbo: la luz se vuelve violeta, las letras brillan aunque nadie las toque */
+.en-limbo {
+  --luz-a: rgba(228, 212, 255, .98);
+  --luz-b: rgba(182, 156, 255, .62);
+  --luz-brillo: rgba(182, 156, 255, .85);
+}
+.en-limbo .piedra { text-shadow: 0 -1px 0 rgba(0, 0, 0, .72), 0 1px 0 rgba(255, 255, 255, .17), 0 0 16px rgba(182, 156, 255, .4); }
+
+@media (prefers-reduced-motion: reduce) {
+  .piedra::before { animation: none; }
+}
