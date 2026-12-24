@@ -111,7 +111,7 @@
       return "Ah… un viajero. Pregúntame por Timit, sus personajes, sus destellos o sus misterios.";
     }
     if (WHERE.test(q)) {
-      return `Puedes leer "Tiempo y Vida" en Amazon (${CONFIG.AMAZON}) o en Wattpad (${CONFIG.WATTPAD}). En esta misma web hay un adelanto gratuito, y si dejas tu reseña puedes recibir el libro completo.`;
+      return `Puedes leer "Tiempo y Vida" en Amazon (${CONFIG.AMAZON}) o en Wattpad (${CONFIG.WATTPAD}). En la tienda de esta web puedes canjear con monedas fragmentos reales del libro.`;
     }
     if (SUMMARY.test(q) && K.summary) {
       return K.summary.split(/\n\n/).slice(0, 2).join("\n\n");
@@ -123,7 +123,7 @@
     }
     const ranked = rank(chunks, question, spoilers);
     if (!ranked.length || ranked[0].s < 3) {
-      return `Eso no lo tengo confirmado en la información del autor. Puedes leer el adelanto o preguntarle directamente a Christian en Instagram (${CONFIG.INSTAGRAM}).`;
+      return `Eso no lo tengo confirmado en la información del autor. Puedes preguntarle directamente a Christian en Instagram (${CONFIG.INSTAGRAM}).`;
     }
     const top = ranked[0].c;
     const base = clip(top.kind === "faq" ? top.text : `${top.title}: ${top.text}`, 600);
