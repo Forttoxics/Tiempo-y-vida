@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="ia.css" />
   <link rel="stylesheet" href="reloj/reloj.css" />
   <link rel="stylesheet" href="piedra/piedra.css" />
+  <link rel="stylesheet" href="tienda/tienda.css" />
 </head>
 <body>
   <div class="bg"></div>
@@ -110,27 +111,17 @@
         Instagram del autor
       </a>
 
-      <a class="link-btn" href="https://drive.google.com/file/d/163St6h7R6JfIw5BI8gP_7hRY0-RrR2IX/view?pli=1" target="_blank" rel="noopener noreferrer">
-        <img src="/Mi-pagina-web/assets/iconos/book-solid-full.svg" alt="Adelanto">
-        Ver adelanto
-      </a>
-
       <details class="info-box">
         <summary>
           <img src="/Mi-pagina-web/assets/iconos/exclamation-solid-full.svg" alt="Información" class="exclamation-icon">
           Información
         </summary>
         <p>
-          Esta pagina esta creada con el fin de poder obtener reseñas gratuitas sobre mi libro.
-          Si presionas el botón del adelanto, te abrirá un archivo word, allí podrás leer una pequeña parte del libro.
-          Si presionas "Recibir libro completo" Te abrirá una pagina para poder responder que te pareció lo que leíste. al terminar el formulario, podrás hacer click, en el drive, del libro completo.
+          Esta página es un juego alrededor del libro. Cada día puedes jugar «El Momento Decisivo» y ganar monedas,
+          y en la Tienda de Fragmentos las canjeas por páginas reales de Tiempo y Vida. Algunas páginas solo se abren
+          cuando llevas varios días seguidos visitando la web. El libro completo está en Amazon.
         </p>
       </details>
-
-      <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSds9KhUy895AvtsV58eeBa0yp60gaUyJN4Gl2yR_fSJW6jj8w/viewform" target="_blank" rel="noopener noreferrer">
-        <img src="/Mi-pagina-web/assets/iconos/file-pdf-solid-full.svg" alt="PDF">
-        Recibir libro completo
-      </a>
 
             <a class="link-btn" href="https://appnovelista.com/leer/#5921c946-5e89-45b6-943f-f68cdcaaeac4" target="_blank" rel="noopener noreferrer">
         <img src="/Mi-pagina-web/assets/iconos/novelista.svg" alt="Novelista">
@@ -201,10 +192,6 @@
     <p id="evento-rango-texto" class="evento-rango"></p>
     <p id="evento-rango-desc" class="evento-rango-desc"></p>
     <button id="evento-reiniciar" class="evento-reiniciar-btn">↩ Volver a jugar</button>
-    <a class="link-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSds9KhUy895AvtsV58eeBa0yp60gaUyJN4Gl2yR_fSJW6jj8w/viewform" target="_blank" rel="noopener noreferrer">
-      <img src="/Mi-pagina-web/assets/iconos/book-solid-full.svg" alt="">
-      Contar qué te pareció
-    </a>
   </div>
 
 </section>
@@ -243,116 +230,7 @@
 
   <!-- Tarjetas de páginas -->
   <div id="canje-tarjetas" class="canje-tarjetas">
-
-    <!-- Página 1 -->
-    <div class="canje-card" id="canje-card-1">
-      <div class="canje-card-top">
-        <img src="/Mi-pagina-web/assets/iconos/puntos/moneda.svg" alt="Moneda" class="canje-card-icono" />
-        <span class="canje-card-precio">10 pts</span>
-      </div>
-      <p class="canje-card-titulo">Página 1</p>
-      <p class="canje-card-desc">El inicio de todo. El primer paso de Timit.</p>
-      <div class="canje-card-contenido hidden" id="canje-texto-1">
-        <!--PÁGINA 1-->
-        <p>[ Timit cenando junto a su familia deja su mirada
-perdida en un reloj, el cual parece estar extraviado.
-La madre miro preocupada a su hijo, observando su
-mirada perdida llena de confusión en sus pupilas. Las
-cuales, algo dilatadas miraban un punto fijo, como sí
-observar ese extraño y viejo reloj fuera algo importante.
--Que ocurre hijo? ¿Algo te preocupa? –Dice la madre
-inclinándose de forma precavida hacia su querido
-hijo...
-El abuelo al ver la nula comunicación de Timit hacia el
-entorno, presenta una breve preocupación oculta, la
-cual sin problema retiene, hasta que sus ojos logran
-resaltar lo que Timit observaba. al ver esto responde
-con algo de preocupación reprimida
--Timit, estas bien? Timit reacciona¡¡ -Dice el abuelo a su
-vez dejando los cubiertos en la mesa, sin poder evitar
-del todo ese tono de afecto en su voz ]</p>
-      </div>
-      <button class="canje-btn" id="canje-btn-1" data-costo="10" data-id="1">
-        🔓 Desbloquear
-      </button>
-    </div>
-
-    <!-- Página 62 -->
-    <div class="canje-card" id="canje-card-2">
-      <div class="canje-card-top">
-        <img src="/Mi-pagina-web/assets/iconos/puntos/moneda.svg" alt="Moneda" class="canje-card-icono" />
-        <span class="canje-card-precio">20 pts</span>
-      </div>
-      <p class="canje-card-titulo">Página 62</p>
-      <p class="canje-card-desc">Un momento decisivo en la historia de Timit.</p>
-      <div class="canje-card-contenido hidden" id="canje-texto-2">
-        <!--PÁGINA 62-->
-        <p>[ Esa ves, ese día todo cambio, sí bien Habert agradecía
-ser amado, no quería ser quien era.
-El caos…aquel caos que se encontraba en mi confusión
-me consumió, me influyo a ser otro, a olvidarlos…a
-olvidarme.
-Los tres abrazados conformaban un instinto familiar,
-aquel pasado era imborrable, las intenciones nunca
-dejaron de ser puras, los llantos calmaron y Habert,
-agradecido con su amigo por eso, describió
--Timit, mi amigo logro descifrarme y hacerme
-consciente de quien era
--Le debemos todo a él, ese niño se merece nuestra
-admiración-Exclama Gin, quien limpiándose las
-lágrimas agradecía a dios por haber enviado a Timit a
-sus vidas
-Quien era ese chico tan bendecido-Pensaban ambos
-padres, sin embargo, en otra casa
-Timit por suerte o destino tenia alguien quien aclamara
-sus méritos, quien lo considerara un creador, una
-persona valiosa, quien viera su desarrollo como algo
-propio y no como algo “Divino” ]</p>
-      </div>
-      <button class="canje-btn" id="canje-btn-2" data-costo="20" data-id="2">
-        🔓 Desbloquear
-      </button>
-    </div>
-
-    <!-- Página 91 -->
-    <div class="canje-card" id="canje-card-3">
-      <div class="canje-card-top">
-        <img src="/Mi-pagina-web/assets/iconos/puntos/moneda.svg" alt="Moneda" class="canje-card-icono" />
-        <span class="canje-card-precio">30 pts</span>
-      </div>
-      <p class="canje-card-titulo">Página 91</p>
-      <p class="canje-card-desc">Un sueño irreversible.</p>
-      <div class="canje-card-contenido hidden" id="canje-texto-3">
-        <!--PÁGINA 91 -->
-        <p>[ Un alma, regresa, otra descansa…
-Timit se despertó, o eso pensaba, o eso soñaba… tras
-unos segundos de lucidez, analizo su alrededor, las
-hojas no caían como antes, los arboles simulaban ser los
-mismos, las personas no reaccionaban con naturalidad,
-parecía una actuación, como aquellas que su madre le
-narraba haber visto en el pasado, de repente, tras un
-pestañeo, un escándalo saturaba sus oídos, puso sus
-manos en su cabeza… eso intento
--Que me ocurre, donde estoy –Gritaba con angustia
-Parecía un infierno en carne viva, el tiempo se
-ralentizaba en sus peores sensaciones, gritaba con
-euforia “¿Dónde estoy?, ¿qué es esto?”. Las luces de la
-luna se apagaron por completo durante un segundo, la
-multitud no se iba, seguía gritando, palabras,
-discusiones, opiniones, eran debates incontrolados, o
-gritos rebuscados. En su poca consciencia Timit hacia el
-intento de hablar, quizás era el ruido, un nudo en su
-garganta no lo dejaba expresar, las palabras no salían,
-era lo único de lo que podría sostenerse, sus
-movimientos lentos, y la multitud mostrando una
-ráfaga de acciones y palabras.
-Su lucidez se fue apagando… ]</p>
-      </div>
-      <button class="canje-btn" id="canje-btn-3" data-costo="30" data-id="3">
-        🔓 Desbloquear
-      </button>
-    </div>
-
+    <!-- Las tarjetas las dibuja tienda/tienda.js con los datos de tienda/fragmentos.js -->
   </div>
 </section>
   </main>
@@ -404,5 +282,7 @@ Su lucidez se fue apagando… ]</p>
   <script src="reloj/dibujo.js"></script>
   <script src="reloj/efectos.js"></script>
   <script src="reloj/taller.js"></script>
+  <script src="tienda/fragmentos.js"></script>
+  <script src="tienda/tienda.js"></script>
 </body>
 </html>
