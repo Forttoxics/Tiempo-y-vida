@@ -25,13 +25,20 @@
   const canjeados = () => { try { return JSON.parse(localStorage.getItem(KEY_CANJEADOS) || "[]"); } catch (e) { return []; } };
   const racha = () => { try { return (window.TVReloj && window.TVReloj.estado().racha.mejor) || 0; } catch (e) { return 0; } };
 
-  /* El PDF trae saltos de línea a mitad de frase: se unen, salvo los diálogos ("-" o "–"), que van aparte */
+  /* Los saltos de línea del PDF se unen en una sola frase. Un párrafo nuevo empieza
+     tras una línea en blanco o cuando una línea arranca con "-" o "–" (diálogo). */
   function parrafos(texto) {
     const out = [];
-    texto.split("\n").forEach((linea) => {
-      const l = linea.trim();
-      if (!l) return;
-      if (!out.length || /^[-–—]/.test(l)) out.push(l); else out[out.length - 1] += " " + l;
+    texto.split(/\n\s*\n/).forEach((bloque) => {
+      let actual = null;
+      bloque.split("\n").forEach((linea) => {
+        const l = linea.trim();
+        if (!l) return;
+        if (actual === null) actual = l;
+        else if (/^[-–—]/.test(l)) { out.push(actual); actual = l; }
+        else actual += " " + l;
+      });
+      if (actual !== null) out.push(actual);
     });
     return out.map((p) => `<p>${esc(p)}</p>`).join("");
   }
