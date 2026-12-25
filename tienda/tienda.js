@@ -25,6 +25,68 @@
   const canjeados = () => { try { return JSON.parse(localStorage.getItem(KEY_CANJEADOS) || "[]"); } catch (e) { return []; } };
   const racha = () => { try { return (window.TVReloj && window.TVReloj.estado().racha.mejor) || 0; } catch (e) { return 0; } };
 
+  /* ── La tienda vive en una ventana: en la web queda solo un resumen y un botón ── */
+  const seccion = document.getElementById("canje-section");
+  const panel = document.createElement("aside");
+  panel.id = "tienda-panel";
+  panel.className = "tienda-panel";
+  panel.hidden = true;
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-modal", "true");
+  panel.setAttribute("aria-label", "Tienda de Fragmentos");
+  panel.innerHTML = `<div class="tienda-fondo"></div>
+    <div class="tienda-hoja">
+      <header class="tienda-cab">
+        <div><h2>🪙 Tienda de Fragmentos</h2><p id="tienda-pts-panel"></p></div>
+        <button type="button" class="tienda-x" aria-label="Cerrar la tienda">×</button>
+      </header>
+      <p class="tienda-sub">Páginas reales de <em>Tiempo y Vida</em>. Se abren con monedas y, algunas, con días seguidos de visita.</p>
+      <div class="tienda-cuerpo"></div>
+    </div>`;
+  document.body.appendChild(panel);
+  panel.querySelector(".tienda-cuerpo").appendChild(cont);
+  cont.classList.add("rl-ctrl");                    // el limbo no ralentiza las tarjetas: el texto se enfoca a velocidad normal
+
+  const resumen = document.createElement("div");
+  resumen.className = "tienda-resumen";
+  resumen.innerHTML = `<p class="tienda-prog" id="tienda-prog"></p>
+    <div class="tienda-barra"><i id="tienda-barra-i"></i></div>
+    <button type="button" class="link-btn" id="tienda-abrir"><img src="/Mi-pagina-web/assets/iconos/puntos/moneda.svg" alt=""><span>Abrir la tienda</span><b class="tienda-aviso" id="tienda-aviso" hidden></b></button>`;
+  if (seccion) {
+    const ancla = document.getElementById("canje-aviso-bloqueo") || seccion.firstElementChild;
+    ancla.insertAdjacentElement("afterend", resumen);
+  }
+  const btnAbrir = resumen.querySelector("#tienda-abrir"), btnX = panel.querySelector(".tienda-x");
+
+  function abrir() {
+    if (window.TVReloj && window.TVReloj.cerrar) window.TVReloj.cerrar();
+    panel.hidden = false;
+    document.documentElement.classList.add("tienda-abierta");
+    pintar();
+    setTimeout(() => btnX.focus({ preventScroll: true }), 60);
+  }
+  function cerrar() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    document.documentElement.classList.remove("tienda-abierta");
+    btnAbrir.focus({ preventScroll: true });
+  }
+  btnAbrir.addEventListener("click", abrir);
+  btnX.addEventListener("click", cerrar);
+  panel.querySelector(".tienda-fondo").addEventListener("click", cerrar);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
+
+  function pintarResumen(ya, p, r) {
+    const abiertas = lista.filter((f) => ya.includes(f.id)).length;
+    const disp = lista.filter((f) => !ya.includes(f.id) && (!f.dia || r >= f.dia) && p >= f.costo).length;
+    document.getElementById("tienda-prog").textContent = `${abiertas} de ${lista.length} páginas desbloqueadas`;
+    document.getElementById("tienda-barra-i").style.width = (lista.length ? (abiertas / lista.length) * 100 : 0) + "%";
+    const aviso = document.getElementById("tienda-aviso");
+    aviso.hidden = !disp;
+    aviso.textContent = disp ? `${disp} disponible${disp > 1 ? "s" : ""}` : "";
+    document.getElementById("tienda-pts-panel").textContent = `${p} pts disponibles`;
+  }
+
   /* Los saltos de línea del PDF se unen en una sola frase. Un párrafo nuevo empieza
      tras una línea en blanco o cuando una línea arranca con "-" o "–" (diálogo). */
   function parrafos(texto) {
@@ -71,6 +133,7 @@
       </div>`;
     }).join("");
     actualizarTotal();
+    pintarResumen(ya, p, r);
   }
 
   /* Flashback: el tiempo se frena unos segundos mientras la página se enfoca */
@@ -105,6 +168,6 @@
   window.addEventListener("tv:diaNuevo", pintar);
   window.addEventListener("storage", pintar);
 
-  window.TVTienda = { pintar };
+  window.TVTienda = { pintar, abrir, cerrar };
   pintar();
 })();
